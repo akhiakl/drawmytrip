@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { SAMPLE_TRIP } from "@/lib/trip";
 
-import { expect, seedSharedTrip, test } from "./fixtures";
+import { expect, seedSharedTrip, startLiveMap, test } from "./fixtures";
 
 const SHARE_ID = "e2eA11y";
 
@@ -55,6 +55,7 @@ test("the basemap error toast passes axe too", async ({ page }) => {
   await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await startLiveMap(page);
   await expect(page.locator("[data-sonner-toast]")).toBeVisible();
 
   const { violations } = await new AxeBuilder({ page })
