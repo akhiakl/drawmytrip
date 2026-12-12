@@ -1,4 +1,4 @@
-import { test as base, type Page } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 import type { Trip } from "@/lib/trip";
 
@@ -33,6 +33,18 @@ export const test = base.extend<{ page: Page }>({
     await provide(page);
   },
 });
+
+/**
+ * The landing shows a still of its map until the visitor first interacts;
+ * press a harmless key (retried until hydration has wired the listener)
+ * and wait for the live map.
+ */
+export async function startLiveMap(page: Page): Promise<void> {
+  await expect(async () => {
+    await page.keyboard.press("Shift");
+    await expect(page.locator(".atlas-map")).toBeAttached({ timeout: 1000 });
+  }).toPass();
+}
 
 /** Adds a blank stop from the editor's Add stop dialog. */
 export async function addBlankStop(page: Page): Promise<void> {

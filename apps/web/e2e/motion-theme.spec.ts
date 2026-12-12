@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, startLiveMap, test } from "./fixtures";
 
 test("switching theme doesn't move the trip panel", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
@@ -15,6 +15,7 @@ test("switching theme doesn't move the trip panel", async ({ page }) => {
 test("reduced motion stills the route and marker animations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await startLiveMap(page);
   const route = page.locator(".atlas-map .leaflet-overlay-pane path").first();
   await expect(route).toBeAttached();
 

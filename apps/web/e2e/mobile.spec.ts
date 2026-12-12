@@ -1,10 +1,11 @@
-import { addBlankStop, expect, test } from "./fixtures";
+import { addBlankStop, expect, startLiveMap, test } from "./fixtures";
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test.describe("trip panel (mobile sheet)", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    await startLiveMap(page);
   });
 
   test("rests on the title with actions in the bar, opens on the handle, lowers on a map tap", async ({

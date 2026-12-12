@@ -1,9 +1,10 @@
-import { expect, test } from "./fixtures";
+import { expect, startLiveMap, test } from "./fixtures";
 
 /** The example route on `/`: Paris → Geneva → Florence → Rome → Venice. */
 test.describe("atlas card (desktop)", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    await startLiveMap(page);
   });
 
   test("a stop opens in the card and Escape steps back", async ({ page }) => {
@@ -91,4 +92,17 @@ test.describe("atlas card (desktop)", () => {
     await page.goto("/maps");
     await expect(page.getByText("The Grand Tour")).toBeVisible();
   });
+});
+
+test("the landing map waits as a still until the visitor interacts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator(".map-still")).toBeAttached();
+  await expect(page.locator(".atlas-map")).not.toBeAttached();
+
+  await startLiveMap(page);
+  await expect(page.locator(".map-still")).not.toBeAttached();
 });
