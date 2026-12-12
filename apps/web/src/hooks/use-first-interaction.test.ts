@@ -30,17 +30,6 @@ describe("useFirstInteraction", () => {
     expect(result.current).toBe(true);
   });
 
-  it("counts a tap that landed before hydration", async () => {
-    vi.stubGlobal("navigator", {
-      ...navigator,
-      userActivation: { hasBeenActive: true, isActive: false },
-    });
-    const { useFirstInteraction } = await load();
-    const { result } = renderHook(() => useFirstInteraction());
-    expect(result.current).toBe(true);
-    vi.unstubAllGlobals();
-  });
-
   it("stops listening after the first interaction", async () => {
     const remove = vi.spyOn(window, "removeEventListener");
     const { useFirstInteraction } = await load();

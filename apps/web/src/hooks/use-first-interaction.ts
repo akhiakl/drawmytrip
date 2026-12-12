@@ -17,11 +17,6 @@ function markInteracted() {
 
 function subscribe(listener: () => void) {
   if (interacted) return () => {};
-  // A tap or key press before hydration (no listeners yet) still counts.
-  if (navigator.userActivation?.hasBeenActive) {
-    markInteracted();
-    return () => {};
-  }
   listeners.add(listener);
   if (!listening) {
     listening = true;
