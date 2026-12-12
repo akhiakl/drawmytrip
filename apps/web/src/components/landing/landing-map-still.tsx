@@ -20,7 +20,7 @@ const STILLS = [
  * paints with the page instead of after the stylesheet is applied.
  *
  * shortcut: static stills of SAMPLE_TRIP, regenerate with
- * `pnpm capture:still` when SAMPLE_TRIP, the map style or the map overlays
+ * `pnpm --filter @drawmytrip/web capture:still` (from the repo root) when SAMPLE_TRIP, the map style or the map overlays
  * change.
  */
 export function LandingMapStill() {

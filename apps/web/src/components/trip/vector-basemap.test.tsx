@@ -88,11 +88,13 @@ describe("VectorBasemap", () => {
     expect(onReady).toHaveBeenCalledOnce();
   });
 
-  it("reports ready when the style never arrives, so nothing waits on it", () => {
+  it("reports ready once when the style never arrives, so nothing waits on it", () => {
     const onReady = vi.fn();
     render(<VectorBasemap onReady={onReady} />);
     mocks.handlers.get("error")?.();
-    expect(onReady).toHaveBeenCalled();
+    mocks.handlers.get("error")?.();
+    mocks.handlers.get("idle")?.();
+    expect(onReady).toHaveBeenCalledOnce();
   });
 
   it("shows one retryable toast when the basemap fails to load", () => {

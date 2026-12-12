@@ -35,6 +35,13 @@ export function VectorBasemap({ onReady }: { readonly onReady?: () => void }) {
   const retryLabel = t("retry");
 
   useEffect(() => {
+    // Reported once per map, whichever of idle, error or raster load comes first.
+    let reported = false;
+    const reportReady = () => {
+      if (reported) return;
+      reported = true;
+      ready.current?.();
+    };
     const layer = maplibreGL({
       style: MAP_STYLE.url,
       attributionControl: false,
@@ -67,7 +74,7 @@ export function VectorBasemap({ onReady }: { readonly onReady?: () => void }) {
         // detectRetina lowers maxZoom by one on retina screens; the map goes to 12.
         maxZoom: 13,
       }).addTo(map);
-      raster.once("load", () => ready.current?.());
+      raster.once("load", reportReady);
       return () => {
         raster.remove();
       };
@@ -78,7 +85,7 @@ export function VectorBasemap({ onReady }: { readonly onReady?: () => void }) {
       // Once the style is up, errors are per-tile hiccups the map rides
       // out on its own; only a style that never arrived means an outage.
       if (basemap.isStyleLoaded()) return;
-      ready.current?.();
+      reportReady();
       toast.error(downMessage, {
         id: OFFLINE_TOAST_ID,
         // Stays until the style loads (after Retry) or the map unmounts.
@@ -93,15 +100,14 @@ export function VectorBasemap({ onReady }: { readonly onReady?: () => void }) {
       toast.dismiss(OFFLINE_TOAST_ID);
       quietBasemap(basemap);
     };
-    const onIdle = () => ready.current?.();
     basemap.on("error", onError);
     basemap.on("style.load", onStyleLoad);
-    basemap.once("idle", onIdle);
+    basemap.once("idle", reportReady);
 
     return () => {
       basemap.off("error", onError);
       basemap.off("style.load", onStyleLoad);
-      basemap.off("idle", onIdle);
+      basemap.off("idle", reportReady);
       toast.dismiss(OFFLINE_TOAST_ID);
       map.attributionControl?.removeAttribution(MAP_STYLE.attribution);
       layer.remove();
