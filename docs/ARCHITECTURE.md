@@ -229,9 +229,18 @@ The release gate is real-user Core Web Vitals from Vercel Speed Insights
 Script that runs before first paint hurts both, so keep it out of the
 startup bundle:
 
-- The map engine (MapLibre + Leaflet), dialogs, the print itinerary,
-  packing/notes tools and the units dialog mount once the page is idle
-  (`usePageIdle`); a stop's detail loads when it is opened.
+- The map engine (MapLibre + Leaflet), the print itinerary and the units
+  dialog mount once the page is idle (`usePageIdle`); a stop's detail
+  loads when it is opened.
+- Anything that only a tap can reveal (the poster and share dialogs, the
+  packing/notes tools, the Userback feedback widget) waits for the first
+  interaction (`useFirstInteraction`).
+- The landing (`/`) shows a still of its map (`LandingMapStill`, files in
+  `public/landing/`) and starts the live map on the first interaction;
+  idle there is still inside Lighthouse's blocking-time window, so the
+  map engine alone cost about 28 points. Regenerate the stills with
+  `pnpm --filter @drawmytrip/web capture:still` against a production
+  server whenever `SAMPLE_TRIP`, the map style or the map overlays change.
 - Framer Motion features load lazily (`MotionProvider` + `m.*`;
   `motion.*` is lint-rejected).
 - Import Zod as `import * as z from "zod"`; the named `z` drags every

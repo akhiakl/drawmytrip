@@ -7,7 +7,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { LandingAbout } from "@/components/landing/landing-about";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { ReportMapLink } from "@/components/legal/report-map-link";
-import { usePageIdle } from "@/hooks/use-page-idle";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { stopDates, tripMapsUrl, type Trip, type TripToolsScope } from "@/lib/trip";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,8 @@ import { TopBar } from "./top-bar";
 import { downloadTripCalendar } from "./trip-calendar";
 
 // Neither is on screen at first paint: a stop's detail opens on demand and
-// the tools wait for idle, so their code stays out of the startup bundle.
+// the tools wait for the first interaction, so their code stays out of the
+// startup bundle.
 const CityDetail = dynamic(() =>
   import("./city-detail").then((mod) => mod.CityDetail),
 );
@@ -116,7 +117,7 @@ export function TripPanel({
   const t = useTranslations("Trip.panel");
   const [tool, setTool] = useState<ToolId>("packing");
   const bodyId = useId();
-  const idle = usePageIdle();
+  const engaged = useFirstInteraction();
   const stop = selected ?? 0;
   const dates = stopDates(trip);
 
@@ -173,9 +174,9 @@ export function TripPanel({
           />
         )}
         {view === "tools" && <ToolChips tool={tool} onTool={setTool} />}
-        {/* Mounted once idle (or when Tools opens), then kept, so ticks and
-            notes survive a detour to a stop. */}
-        {(idle || view === "tools") && (
+        {/* Mounted on the first interaction (or when Tools opens), then
+            kept, so ticks and notes survive a detour to a stop. */}
+        {(engaged || view === "tools") && (
           <TripTools
             trip={trip}
             scope={toolsScope}

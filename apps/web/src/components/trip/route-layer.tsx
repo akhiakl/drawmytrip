@@ -9,7 +9,7 @@ import { Marker, Polyline } from "react-leaflet";
 import { arcPoints, routePath, type LatLng, type Leg, type Trip } from "@/lib/trip";
 import { escapeHtml } from "@/lib/utils";
 
-import { INTRO_HOLD_MS } from "./intro-splash";
+import { routeDrawStart } from "./intro-splash";
 import { MODE_META } from "./mode";
 
 const ARC_SEGMENTS = 20;
@@ -43,7 +43,9 @@ export function RouteLayer({ trip }: { readonly trip: Trip }) {
     if (reducedMotion) return;
     let count = 0;
     let frame = 0;
-    const start = performance.now() + INTRO_HOLD_MS;
+    // A map mounted after the splash lifted (landing: on first
+    // interaction) draws straight away.
+    const start = routeDrawStart(performance.now());
     const tick = (now: number) => {
       if (now >= start) {
         count = Math.min(count + 1, path.length);

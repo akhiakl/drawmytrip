@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { usePageIdle } from "@/hooks/use-page-idle";
 import { useShareTrip } from "@/hooks/use-share-trip";
 import {
@@ -61,6 +62,7 @@ export function TripExperience({
   shareId,
   views,
   cta,
+  mapStill,
 }: {
   readonly trip: Trip;
   readonly actions?: ExperienceVariant;
@@ -73,6 +75,8 @@ export function TripExperience({
   readonly views?: number;
   /** The landing's own intro, shown above the example route. */
   readonly cta?: ReactNode;
+  /** A picture of this map, shown until the visitor first interacts. */
+  readonly mapStill?: ReactNode;
 }) {
   const router = useRouter();
   const t = useTranslations("Trip");
@@ -82,8 +86,10 @@ export function TripExperience({
   const [hovered, setHovered] = useState<number | null>(null);
   const [posterOpen, setPosterOpen] = useState(false);
   const [insets, setInsets] = useState<MapInsets>({});
-  // Dialogs and the print-only itinerary aren't needed for first paint.
+  // The print-only itinerary isn't needed for first paint; the dialogs
+  // can't open before a tap, so they wait for the first interaction.
   const idle = usePageIdle();
+  const engaged = useFirstInteraction();
   const [snap, setSnap] = useState<SheetSnap>("peek");
 
   // Any view needs room: a lowered sheet rises to half to show it.
@@ -162,13 +168,14 @@ export function TripExperience({
             onCityHover={setHovered}
             onBackgroundClick={() => setSnap("peek")}
             insets={insets}
+            still={mapStill}
           />
         </main>
 
-        {idle && (
+        {engaged && (
           <PosterDialog trip={trip} open={posterOpen} onOpenChange={setPosterOpen} />
         )}
-        {idle && actions === "own" && (
+        {engaged && actions === "own" && (
           <ShareDialog
             shareId={sharedId}
             title={sharedTitle}

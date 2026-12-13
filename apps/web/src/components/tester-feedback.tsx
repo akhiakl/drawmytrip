@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { usePageIdle } from "@/hooks/use-page-idle";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 
 const TOKEN = process.env.NEXT_PUBLIC_USERBACK_TOKEN;
 
@@ -10,13 +10,15 @@ const TOKEN = process.env.NEXT_PUBLIC_USERBACK_TOKEN;
  * Floating feedback button (screenshot, screen recording, console and
  * network details) for the public test period. Loads nothing unless
  * `NEXT_PUBLIC_USERBACK_TOKEN` is set, so set it only on the environments
- * under test. Delete this file after testing.
+ * under test. Waits for the visitor's first interaction so the widget
+ * (about 170 KB) stays out of the first seconds. Delete this file after
+ * testing.
  */
 export function TesterFeedback() {
-  const idle = usePageIdle();
+  const engaged = useFirstInteraction();
 
   useEffect(() => {
-    if (!TOKEN || !idle) return;
+    if (!TOKEN || !engaged) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -31,7 +33,7 @@ export function TesterFeedback() {
     return () => {
       cancelled = true;
     };
-  }, [idle]);
+  }, [engaged]);
 
   return null;
 }

@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
 import L from "leaflet";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import { toast } from "sonner";
 
@@ -22,14 +22,26 @@ const OFFLINE_TOAST_ID = "basemap-offline";
  * When the style or tiles can't load, the paper background stays and one
  * toast offers a retry; the route and markers keep working regardless.
  * When MapLibre can't start at all (no WebGL2), raster tiles take over.
+ * `onReady` fires once, when the first view has painted (or failed to).
  */
-export function VectorBasemap() {
+export function VectorBasemap({ onReady }: { readonly onReady?: () => void }) {
   const map = useMap();
+  const ready = useRef(onReady);
+  useEffect(() => {
+    ready.current = onReady;
+  }, [onReady]);
   const t = useTranslations("Trip.map");
   const downMessage = t("basemapDown");
   const retryLabel = t("retry");
 
   useEffect(() => {
+    // Reported once per map, whichever of idle, error or raster load comes first.
+    let reported = false;
+    const reportReady = () => {
+      if (reported) return;
+      reported = true;
+      ready.current?.();
+    };
     const layer = maplibreGL({
       style: MAP_STYLE.url,
       attributionControl: false,
@@ -62,6 +74,7 @@ export function VectorBasemap() {
         // detectRetina lowers maxZoom by one on retina screens; the map goes to 12.
         maxZoom: 13,
       }).addTo(map);
+      raster.once("load", reportReady);
       return () => {
         raster.remove();
       };
@@ -72,6 +85,7 @@ export function VectorBasemap() {
       // Once the style is up, errors are per-tile hiccups the map rides
       // out on its own; only a style that never arrived means an outage.
       if (basemap.isStyleLoaded()) return;
+      reportReady();
       toast.error(downMessage, {
         id: OFFLINE_TOAST_ID,
         // Stays until the style loads (after Retry) or the map unmounts.
@@ -88,10 +102,12 @@ export function VectorBasemap() {
     };
     basemap.on("error", onError);
     basemap.on("style.load", onStyleLoad);
+    basemap.once("idle", reportReady);
 
     return () => {
       basemap.off("error", onError);
       basemap.off("style.load", onStyleLoad);
+      basemap.off("idle", reportReady);
       toast.dismiss(OFFLINE_TOAST_ID);
       map.attributionControl?.removeAttribution(MAP_STYLE.attribution);
       layer.remove();

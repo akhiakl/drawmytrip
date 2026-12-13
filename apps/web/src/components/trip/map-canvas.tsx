@@ -36,6 +36,8 @@ export interface TripMapProps {
   readonly insets?: MapInsets;
   /** A tap on the map itself (not a marker), e.g. to lower the sheet. */
   readonly onBackgroundClick?: () => void;
+  /** The basemap's first view has painted (or failed to load). */
+  readonly onReady?: () => void;
 }
 
 const NO_INSETS: MapInsets = {};
@@ -110,6 +112,7 @@ export default function MapCanvas({
   onGhostSelect = () => undefined,
   insets = NO_INSETS,
   onBackgroundClick,
+  onReady,
 }: TripMapProps) {
   const bounds = useMemo(
     () => L.latLngBounds(routeBounds(trip.cities)),
@@ -127,7 +130,7 @@ export default function MapCanvas({
       scrollWheelZoom
       className="atlas-map h-full w-full"
     >
-      <VectorBasemap />
+      <VectorBasemap onReady={onReady} />
       <MapFocus
         cities={trip.cities}
         selectedIndex={selectedIndex}

@@ -64,6 +64,38 @@
   transition: filter 0.4s;
 }
 
+/* Intro splash: holds INTRO_HOLD_MS (intro-splash.tsx), then lifts. */
+.intro-splash {
+  animation: intro-lift 0.7s cubic-bezier(0.4, 0, 0.2, 1) 1.9s both;
+}
+
+@keyframes intro-lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Landing map still (LandingMapStill): only the matching file downloads. */
+.map-still {
+  background: var(--paper) url(/landing/map-phone-light.webp) center / cover
+    no-repeat;
+}
+
+.dark .map-still {
+  background-image: url(/landing/map-phone-dark.webp);
+}
+
+@media (width >= 64rem) {
+  .map-still {
+    background-image: url(/landing/map-desktop-light.webp);
+  }
+
+  .dark .map-still {
+    background-image: url(/landing/map-desktop-dark.webp);
+  }
+}
+
 /* Bottom controls (attribution) ride above the mobile sheet. */
 .atlas-map .leaflet-bottom {
   bottom: var(--map-inset-bottom, 0px);

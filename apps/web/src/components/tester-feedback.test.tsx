@@ -1,15 +1,17 @@
 import { render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ userback: vi.fn(), idle: true }));
+const mocks = vi.hoisted(() => ({ userback: vi.fn(), engaged: true }));
 vi.mock("@userback/widget", () => ({ default: mocks.userback }));
-vi.mock("@/hooks/use-page-idle", () => ({ usePageIdle: () => mocks.idle }));
+vi.mock("@/hooks/use-first-interaction", () => ({
+  useFirstInteraction: () => mocks.engaged,
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetModules();
   mocks.userback.mockReset();
-  mocks.idle = true;
+  mocks.engaged = true;
 });
 
 async function mount() {
@@ -25,15 +27,15 @@ describe("TesterFeedback", () => {
     expect(mocks.userback).not.toHaveBeenCalled();
   });
 
-  it("starts the widget when a token is set and the page is idle", async () => {
+  it("starts the widget when a token is set and the visitor has interacted", async () => {
     vi.stubEnv("NEXT_PUBLIC_USERBACK_TOKEN", "tok_123");
     await mount();
     await waitFor(() => expect(mocks.userback).toHaveBeenCalledWith("tok_123"));
   });
 
-  it("waits for the page to go idle", async () => {
+  it("waits for the visitor's first interaction", async () => {
     vi.stubEnv("NEXT_PUBLIC_USERBACK_TOKEN", "tok_123");
-    mocks.idle = false;
+    mocks.engaged = false;
     await mount();
     await new Promise((r) => setTimeout(r, 20));
     expect(mocks.userback).not.toHaveBeenCalled();

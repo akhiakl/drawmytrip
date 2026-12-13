@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => {
   const basemap = {
     on: vi.fn((event: string, handler: () => void) => handlers.set(event, handler)),
     off: vi.fn((event: string) => handlers.delete(event)),
+    once: vi.fn((event: string, handler: () => void) =>
+      handlers.set(event, handler),
+    ),
     setStyle: vi.fn(),
     isStyleLoaded: vi.fn(() => false),
     getStyle: () => ({ layers: [{ id: "poi_r1", type: "symbol" }] }),
@@ -30,7 +33,13 @@ const mocks = vi.hoisted(() => {
     // Mirrors Leaflet: removing a loaded layer calls its onRemove.
     removeLayer: vi.fn((removed: { onRemove?: () => void }) => removed.onRemove?.()),
   };
-  const raster = { addTo: vi.fn(() => raster), remove: vi.fn() };
+  const raster = {
+    addTo: vi.fn(() => raster),
+    remove: vi.fn(),
+    once: vi.fn((event: string, handler: () => void) =>
+      handlers.set(`raster:${event}`, handler),
+    ),
+  };
   return {
     handlers,
     basemap,
@@ -69,6 +78,23 @@ describe("VectorBasemap", () => {
     expect(mocks.layer.addTo).toHaveBeenCalledWith(mocks.leafletMap);
     expect(mocks.leafletMap.attributionControl.addAttribution).toHaveBeenCalled();
     expect(mocks.toast.error).not.toHaveBeenCalled();
+  });
+
+  it("reports ready once the first view has painted", () => {
+    const onReady = vi.fn();
+    render(<VectorBasemap onReady={onReady} />);
+    expect(onReady).not.toHaveBeenCalled();
+    mocks.handlers.get("idle")?.();
+    expect(onReady).toHaveBeenCalledOnce();
+  });
+
+  it("reports ready once when the style never arrives, so nothing waits on it", () => {
+    const onReady = vi.fn();
+    render(<VectorBasemap onReady={onReady} />);
+    mocks.handlers.get("error")?.();
+    mocks.handlers.get("error")?.();
+    mocks.handlers.get("idle")?.();
+    expect(onReady).toHaveBeenCalledOnce();
   });
 
   it("shows one retryable toast when the basemap fails to load", () => {
@@ -182,6 +208,14 @@ describe("VectorBasemap", () => {
 
       expect(mocks.leafletMap.removeLayer).toHaveBeenCalledWith(mocks.layer);
       expect(mocks.tileLayer).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports ready once the raster tiles have loaded", () => {
+      const onReady = vi.fn();
+      render(<VectorBasemap onReady={onReady} />);
+      expect(onReady).not.toHaveBeenCalled();
+      mocks.handlers.get("raster:load")?.();
+      expect(onReady).toHaveBeenCalledOnce();
     });
 
     it("only removes the raster layer on unmount", () => {
