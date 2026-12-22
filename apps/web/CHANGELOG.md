@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/akhiakl/drawmytrip/compare/web-v0.13.0...web-v0.13.1) (2026-12-22)
+
+
+### Performance Improvements
+
+* **web:** show a map still on the landing until the first interaction ([#178](https://github.com/akhiakl/drawmytrip/issues/178)) ([41d5cf7](https://github.com/akhiakl/drawmytrip/commit/41d5cf7fad3049eb9259b90fe24cd8284546c023))
+
 ## [0.13.0](https://github.com/akhiakl/drawmytrip/compare/web-v0.12.0...web-v0.13.0) (2026-11-27)
 
 
